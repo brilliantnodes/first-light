@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Light: who will be ready when Clarke’s first epoch begins?</title>
+<meta name="description" content="Open data and analysis of GenLayer Clarke validator readiness before epoch 1, rebuilt hour by hour from GenLayer’s own public data.">
+<meta property="og:title" content="First Light: who will be ready when Clarke’s first epoch begins?">
+<meta property="og:description" content="74 validators joined GenLayer’s Clarke testnet. Which of them can GenLayer actually see, and what is stopping the rest?">
+<meta property="og:image" content="https://brilliantnodes.github.io/first-light/img/cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,700;1,400&family=Archivo+Narrow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --glass:#e6ecef; --paper:#f3f5f4; --ink:#17212b; --ink2:#55626e; --rule:#b9c6cf;
+  --annot:#a8352b; --signal:#1d4f8f; --g-green:#3d7a4c; --g-yellow:#b98f22; --g-red:#a8352b; --g-gray:#8794a0;
+  --serif:"Spectral",Georgia,serif; --narrow:"Archivo Narrow","Arial Narrow",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:400 19px/1.62 var(--serif);-webkit-font-smoothing:antialiased}
+a{color:var(--signal)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.text{max-width:680px}
+header.top{padding:22px 0 0;font:600 15px/1.3 var(--narrow);color:var(--ink2);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header.top a{color:var(--ink2);text-decoration:none}
+/* the plate */
+.plate-wrap{margin:26px 0 0}
+.plate{position:relative;background:var(--glass);border:1px solid var(--rule);border-radius:3px;box-shadow:inset 0 0 80px rgba(23,33,43,.06)}
+.plate svg{display:block;width:100%;height:auto}
+.plate-controls{display:flex;align-items:center;gap:16px;margin:12px 0 0;font:600 16px/1.2 var(--narrow);color:var(--ink2)}
+.plate-controls button{font:600 16px/1 var(--narrow);color:var(--paper);background:var(--ink);border:0;border-radius:2px;padding:9px 16px;cursor:pointer;min-width:84px}
+.plate-controls input[type=range]{flex:1;accent-color:var(--ink)}
+.plate-controls output{min-width:150px;text-align:right;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin:10px 0 0;font:400 15px/1.3 var(--narrow);color:var(--ink2)}
+.legend svg{vertical-align:middle;margin-right:6px}
+h1{font:500 clamp(40px,6.4vw,74px)/1.02 var(--serif);letter-spacing:-.015em;margin:44px 0 18px;max-width:900px}
+.lede{font-size:22px;line-height:1.55;max-width:700px;color:var(--ink)}
+.stamp{font:400 15px/1.4 var(--narrow);color:var(--ink2);margin:14px 0 0}
+section{padding:58px 0 8px;border-top:1px solid var(--rule);margin-top:58px}
+h2{font:500 34px/1.15 var(--serif);margin:0 0 14px;letter-spacing:-.01em;max-width:760px}
+h3{font:600 19px/1.3 var(--narrow);margin:28px 0 6px;color:var(--ink)}
+p{margin:0 0 16px}
+.fig{margin:26px 0 8px}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.cap{font:400 15px/1.45 var(--narrow);color:var(--ink2);max-width:760px;margin:8px 0 0}
+.note{font-style:italic;color:var(--annot)}
+.recs{counter-reset:r;list-style:none;padding:0;margin:20px 0 0;max-width:760px}
+.recs li{counter-increment:r;position:relative;padding:0 0 22px 52px}
+.recs li::before{content:counter(r);position:absolute;left:0;top:-2px;font:500 30px/1 var(--serif);color:var(--annot)}
+.recs b{font-weight:600}
+.forecast{background:var(--glass);border:1px solid var(--rule);border-left:4px solid var(--annot);padding:20px 24px;max-width:760px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.small{font-size:16px}
+table.data{border-collapse:collapse;font:400 16px/1.35 var(--narrow);margin:10px 0}
+table.data td,table.data th{padding:5px 14px 5px 0;text-align:left;border-bottom:1px solid var(--rule)}
+table.data td.n{text-align:right;font-variant-numeric:tabular-nums}
+footer{margin:70px 0 0;padding:26px 0 50px;border-top:1px solid var(--rule);font:400 15px/1.5 var(--narrow);color:var(--ink2)}
+.err{color:var(--annot);font:600 16px var(--narrow)}
+@media (max-width:760px){body{font-size:18px}.cols{grid-template-columns:1fr}.plate-controls output{min-width:0}h2{font-size:28px}.lede{font-size:20px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><span>First Light, a study by Brilliant Nodes</span><a href="https://github.com/brilliantnodes/first-light">Data and code on GitHub</a></header>
+
+<div class="plate-wrap">
+  <div class="plate" id="plate" role="img" aria-label="Each dot is one validator that has joined GenLayer’s Clarke testnet. Rings have joined but GenLayer’s dashboard has not seen their node; filled stars are nodes GenLayer can see."></div>
+  <div class="plate-controls">
+    <button id="play" type="button" aria-label="Play the timeline from 26 November">Play</button>
+    <input id="scrub" type="range" min="0" max="1000" value="1000" aria-label="Move through time since epoch 0 began">
+    <output id="when" for="scrub"></output>
+  </div>
+  <div class="legend">
+    <span><svg width="16" height="16"><circle cx="8" cy="8" r="5" fill="none" stroke="#17212b" stroke-width="1.2" opacity=".55"/></svg>Joined, not seen by GenLayer</span>
+    <span><svg width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="#17212b"/></svg>GenLayer’s dashboard sees the node</span>
+    <span><svg width="16" height="16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#a8352b" stroke-width="1.6"/></svg>Our node, the worked example</span>
+  </div>
+</div>
+
+<h1>Clarke’s first light</h1>
+<p class="lede" id="lede">Loading GenLayer’s public data…</p>
+<p class="stamp" id="stamp"></p>
+
+<section id="ready">
+  <div class="text">
+    <h2>What “ready” means, one check at a time</h2>
+    <p>Epoch 0 of GenLayer’s Clarke testnet began on 26 November at 13:05 UTC. Nobody is active until it ends, no earlier than 10 December at 13:05 UTC. When epoch 1 begins, the validators that are ready will be the network's first light.</p>
+    <p>Each bar keeps only the validators that passed every check above it. The checks are the ones GenLayer itself publishes: the portal’s findings for each validator, and its own dashboard of what each node sends.</p>
+  </div>
+  <div class="fig" id="funnel"></div>
+  <p class="cap" id="funnel-cap"></p>
+</section>
+
+<section id="hours">
+  <div class="text">
+    <h2>Hour by hour since epoch 0 began</h2>
+    <p>GenLayer’s public dashboard can be asked about any past moment, so the history does not start when this study did. Every hour since 26 November was read back from it: how many validators had joined, and how many nodes GenLayer could see.</p>
+  </div>
+  <div class="fig" id="timeline"></div>
+  <p class="cap" id="timeline-cap"></p>
+</section>
+
+<section id="signal">
+  <div class="text">
+    <h2>From joining to the first signal</h2>
+    <p>A validator joins on-chain, then its node has to start sending metrics and logs before GenLayer can see it. For each validator that GenLayer has seen, this is how long that took.</p>
+  </div>
+  <div class="fig" id="waits"></div>
+  <p class="cap" id="waits-cap"></p>
+</section>
+
+<section id="same">
+  <div class="text">
+    <h2>The same light can hide very different nodes</h2>
+    <p id="same-text"></p>
+  </div>
+  <div class="fig" id="samefig"></div>
+</section>
+
+<section id="stops">
+  <div class="text">
+    <h2>What is stopping the rest</h2>
+    <p>Most validators carry more than one finding, so a pie chart would mislead. Each row below is one combination of findings, and the bar is how many validators have exactly that combination.</p>
+  </div>
+  <div class="fig" id="combos"></div>
+  <div class="cols">
+    <div><h3>Self-stake at the latest read</h3><table class="data" id="stake"></table>
+      <p class="cap">The minimum self-stake on Clarke is 42,000 GEN. The amounts come from the portal’s own finding text.</p></div>
+    <div><h3>The same checks on Bradbury Phase 3</h3><table class="data" id="brad"></table>
+      <p class="cap">GenLayer runs the same portal checks on its Bradbury Phase 3 testnet, where they already turn validators green.</p></div>
+  </div>
+</section>
+
+<section id="forecast-sec">
+  <div class="text">
+    <h2>Forecast for first light</h2>
+    <div class="forecast" id="forecast"><p>The forecast for epoch 1 will be published here, and committed to GitHub with a timestamp, before 10 December 13:05 UTC. After epoch 1 begins, this section will show the forecast next to what actually happened.</p></div>
+  </div>
+</section>
+
+<section id="recs-sec">
+  <div class="text">
+    <h2>What would help</h2>
+    <p>Each suggestion rests on a figure in this study.</p>
+  </div>
+  <ol class="recs" id="recs"></ol>
+</section>
+
+<section id="method">
+  <div class="text">
+    <h2>How this was measured</h2>
+    <p><b>Sources.</b> GenLayer’s portal roster for Clarke and Bradbury Phase 3, and GenLayer’s public Clarke Grafana dashboard. Both are public, read-only and undocumented. A collector reads them every 30 minutes; the hours before the study began were read back from the dashboard, which answers questions about past moments.</p>
+    <p><b>Checked against a node we know.</b> Our own validator joined on 1 December at 15:28 UTC. Our records say its monitoring agent began sending at about 20:57 UTC on 2 December. The rebuilt history first sees it at 21:00 UTC that day.</p>
+    <p><b>Limits.</b> The dashboard shows what reached GenLayer’s monitoring, not whether a node was running. The roster has no history, so its findings are known only from our own reads. Stake at join is not current stake; current amounts come from the portal’s finding text. Hourly readings can miss short gaps. GenLayer can change these pages at any time, and the collector records an error instead of guessing.</p>
+    <p><b>Fairness.</b> This study reports totals only. No validator is named, except our own node as the worked example. The dots on the plate carry no addresses.</p>
+    <p><b>Data.</b> Every snapshot, the hourly history and the scripts are on <a href="https://github.com/brilliantnodes/first-light">GitHub</a>: <a href="data/timeline.csv">timeline.csv</a>, <a href="data/history/telemetry-hourly.csv">telemetry-hourly.csv</a>, <a href="data/report.json">report.json</a>. Data under CC BY 4.0, code under MIT.</p>
+  </div>
+</section>
+
+<footer>First Light by Brilliant Nodes, which runs validators for new networks and builds on GenLayer: <a href="https://brilliantnodes.com">brilliantnodes.com</a>. Figures update every 30 minutes until a few days after epoch 1.</footer>
+</div>
+
+<script>
+(function(){
+const NS="http://www.w3.org/2000/svg";
+const css=getComputedStyle(document.documentElement);
+const V=n=>css.getPropertyValue(n).trim();
+const INK=V('--ink'),INK2=V('--ink2'),RULE=V('--rule'),ANNOT=V('--annot'),SIG=V('--signal'),GLASS=V('--glass');
+const LIGHT={green:V('--g-green'),yellow:V('--g-yellow'),red:V('--g-red'),gray:V('--g-gray')};
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+function svg(w,h,host){host.innerHTML="";return el('svg',{viewBox:`0 0 ${w} ${h}`,preserveAspectRatio:'xMidYMid meet'},host);}
+const fmtDate=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
+const P=s=>Date.parse(s);
+function txt(p,x,y,s,o={}){return el('text',Object.assign({x,y,fill:o.fill||INK,'font-family':o.serif?'Spectral,Georgia,serif':'"Archivo Narrow","Arial Narrow",sans-serif','font-size':o.size||15,'font-weight':o.weight||400,'text-anchor':o.anchor||'start'},o.style?{'font-style':o.style}:{}),p,s);}
+
+fetch('data/report.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('report.json '+r.status);return r.json();}).then(draw).catch(e=>{
+  document.getElementById('lede').innerHTML='<span class="err">The data could not be loaded ('+e.message+'). The files are on GitHub: brilliantnodes/first-light.</span>';});
+
+function draw(R){
+  const C=R.clarke, F=R.funnel, T=R.time_to_signal, S=R.same_light;
+  const passAll=F.find(f=>f.step.startsWith('Synced')).count;
+  document.getElementById('lede').textContent=
+    `${C.validators} validators have joined GenLayer’s Clarke testnet. ${passAll} of them pass every check that GenLayer’s own data can show: enough stake, a complete profile, a linked account, and a synced node sending metrics and logs. The portal shows ${C.lights.green||0} green.`;
+  document.getElementById('stamp').textContent=`GenLayer’s data read at ${fmtDate(P(R.read_at))}. ${R.snapshots} snapshots so far; this page reads the newest each time it opens.`;
+  plate(R); funnel(R); timeline(R); waits(R); same(R); combos(R); tables(R); recs(R);
+}
+
+/* ---------- the plate ---------- */
+function plate(R){
+  const W=1000,H=520,host=document.getElementById('plate');
+  const s=svg(W,H,host);
+  // faint survey grid, like the coordinate lines on an astronomical plate
+  const g=el('g',{stroke:RULE,'stroke-width':.6,opacity:.55},s);
+  for(let x=50;x<W;x+=100)el('line',{x1:x,y1:20,x2:x,y2:H-20},g);
+  for(let y=60;y<H;y+=100)el('line',{x1:20,y1:y,x2:W-20,y2:y},g);
+  txt(s,W-26,H-22,'Clarke, epoch 0',{anchor:'end',size:15,fill:INK2,serif:true,style:'italic'});
+  const t0=P(R.epoch0_start), t1=P(R.read_at);
+  // fixed positions: a seeded scatter that avoids overlaps, ordered by join time
+  let seed=26112026; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  const pts=[];
+  R.plate.forEach(()=>{let p,tries=0;do{p=[70+rnd()*(W-140),50+rnd()*(H-110)];tries++;}while(tries<200&&pts.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<46));pts.push(p);});
+  const halo=el('defs',{},s); const rg=el('radialGradient',{id:'halo'},halo);
+  el('stop',{offset:'0%','stop-color':INK,'stop-opacity':.28},rg); el('stop',{offset:'100%','stop-color':INK,'stop-opacity':0},rg);
+  const layer=el('g',{},s);
+  const stars=R.plate.map((d,i)=>{
+    const [x,y]=pts[i]; const grp=el('g',{},layer);
+    const h=el('circle',{cx:x,cy:y,r:17,fill:'url(#halo)',opacity:0},grp);
+    const ring=el('circle',{cx:x,cy:y,r:5.5,fill:'none',stroke:INK,'stroke-width':1.2,opacity:0},grp);
+    const core=el('circle',{cx:x,cy:y,r:0,fill:INK},grp);
+    let mark=null;
+    if(d.o){mark=el('g',{opacity:0},grp);el('circle',{cx:x,cy:y,r:13,fill:'none',stroke:ANNOT,'stroke-width':1.6},mark);
+      const lx=x>W-260?x-18:x+18, anc=x>W-260?'end':'start';
+      txt(mark,lx,y-16,'ours: joined 1 Dec,',{anchor:anc,size:15,fill:ANNOT,serif:true,style:'italic'});
+      txt(mark,lx,y+2,'first seen 29.5 hours later',{anchor:anc,size:15,fill:ANNOT,serif:true,style:'italic'});}
+    return {d,h,ring,core,mark,s:d.s?P(d.s):null};
+  });
+  const count=el('g',{},s);
+  const cJ=txt(count,30,46,'',{size:30,serif:true,weight:500}), cJl=txt(count,30,66,'joined',{size:15,fill:INK2});
+  const cS=txt(count,150,46,'',{size:30,serif:true,weight:500}), cSl=txt(count,150,66,'seen by GenLayer',{size:15,fill:INK2});
+  const scrub=document.getElementById('scrub'), out=document.getElementById('when'), btn=document.getElementById('play');
+  function at(t){
+    let j=0,seen=0;
+    stars.forEach(st=>{
+      const joined=st.d.j&&st.d.j<=t, lit=st.s&&st.s<=t;
+      st.ring.setAttribute('opacity',joined&&!lit?.55:0);
+      st.core.setAttribute('r',lit?(st.d.g?5.8:4.4):0);
+      st.h.setAttribute('opacity',lit?1:0);
+      if(st.mark)st.mark.setAttribute('opacity',lit?1:0);
+      if(joined)j++; if(lit)seen++;
+    });
+    cJ.textContent=j; cS.textContent=seen; out.textContent=fmtDate(t);
+  }
+  const toT=v=>t0+(t1-t0)*v/1000;
+  scrub.addEventListener('input',()=>at(toT(+scrub.value)));
+  let raf=null;
+  function stop(){cancelAnimationFrame(raf);raf=null;btn.textContent='Play';}
+  btn.addEventListener('click',()=>{
+    if(raf){stop();return;}
+    if(+scrub.value>=1000)scrub.value=0;
+    btn.textContent='Pause'; let last=performance.now();
+    const step=now=>{const dt=now-last;last=now;scrub.value=Math.min(1000,+scrub.value+dt*0.09);at(toT(+scrub.value));
+      if(+scrub.value>=1000){stop();return;} raf=requestAnimationFrame(step);};
+    raf=requestAnimationFrame(step);
+  });
+  at(t1);
+  // one orchestrated moment: play once on first view unless reduced motion is requested
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();scrub.value=0;at(t0);setTimeout(()=>btn.click(),500);}},{threshold:.5});
+    io.observe(host);
+  }
+}
+
+/* ---------- funnel ---------- */
+function funnel(R){
+  const F=R.funnel,W=1000,row=46,H=F.length*row+20,host=document.getElementById('funnel');
+  const s=svg(W,H,host); const max=F[0].count, L=330, BW=W-L-80;
+  F.forEach((f,i)=>{
+    const y=10+i*row, w=max?BW*f.count/max:0, last=i===F.length-1;
+    txt(s,L-16,y+25,f.step,{anchor:'end',size:17,fill:INK});
+    el('rect',{x:L,y:y+6,width:BW,height:28,fill:GLASS},s);
+    el('rect',{x:L,y:y+6,width:Math.max(w,0),height:28,fill:last?ANNOT:INK,opacity:last?1:(1-i*0.07)},s);
+    txt(s,L+Math.max(w,0)+10,y+27,String(f.count),{size:20,serif:true,weight:500,fill:last?ANNOT:INK});
+  });
+  const synced=F.find(f=>f.step.startsWith('Synced')).count;
+  document.getElementById('funnel-cap').textContent=`${synced} validators pass every check down to “Synced”. None of them is green on the portal: every Clarke validator carries the finding “Monitoring delayed”, which the portal explains as “Monitoring has not checked this node recently”. Read at ${fmtDate(P(R.read_at))}.`;
+}
+
+/* ---------- timeline ---------- */
+function timeline(R){
+  const D=R.timeline,W=1000,H=380,host=document.getElementById('timeline'); if(!D.length)return;
+  const s=svg(W,H,host), L=50,Rm=150,T=20,B=40, t0=P(D[0].t), t1=P(D[D.length-1].t);
+  const max=Math.max(...D.map(d=>d.joined),10);
+  const X=t=>L+(W-L-Rm)*(t-t0)/(t1-t0||1), Y=v=>H-B-(H-T-B)*v/max;
+  for(let v=0;v<=max;v+=10){el('line',{x1:L,y1:Y(v),x2:W-Rm,y2:Y(v),stroke:RULE,'stroke-width':.6},s);txt(s,L-8,Y(v)+5,v,{anchor:'end',size:13,fill:INK2});}
+  for(let d=new Date(t0);d<=t1;d.setUTCDate(d.getUTCDate()+1)){const m=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());if(m<t0)continue;
+    el('line',{x1:X(m),y1:H-B,x2:X(m),y2:H-B+5,stroke:INK2},s);txt(s,X(m),H-B+22,new Date(m).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}),{anchor:'middle',size:13,fill:INK2});}
+  const line=(key,color,width,dash)=>{const d=D.map((p,i)=>(i?'L':'M')+X(P(p.t)).toFixed(1)+','+Y(p[key]).toFixed(1)).join('');
+    el('path',Object.assign({d,fill:'none',stroke:color,'stroke-width':width,'stroke-linejoin':'round'},dash?{'stroke-dasharray':dash}:{}),s);
+    const lp=D[D.length-1];return Y(lp[key]);};
+  const yJ=line('joined',INK,2.4), yS=line('seen',SIG,2.4), yL=line('logs',SIG,1.4,'5 4');
+  const lab=(y,t,c)=>txt(s,W-Rm+10,y+5,t,{size:15,fill:c});
+  const lp=D[D.length-1];
+  lab(yJ,`joined: ${lp.joined}`,INK); lab(Math.max(yS,yJ+20),`seen by GenLayer: ${lp.seen}`,SIG); lab(Math.max(yL,yS+20,yJ+40),`sending logs: ${lp.logs}`,SIG);
+  document.getElementById('timeline-cap').textContent=`Joined: validators registered on-chain by that hour (from the dashboard’s list of joins). Seen: nodes for which GenLayer’s dashboard holds any metric or log value at that hour. Hourly readings from ${fmtDate(t0)} to ${fmtDate(t1)}.`;
+}
+
+/* ---------- waits ---------- */
+function waits(R){
+  const T=R.time_to_signal,W=1000,H=200,host=document.getElementById('waits');
+  const s=svg(W,H,host), L=40,Rm=40, lo=0.1, hi=200;
+  const X=h=>L+(W-L-Rm)*(Math.log10(Math.max(h,lo))-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo));
+  [0.1,1,6,24,72,168].forEach(h=>{el('line',{x1:X(h),y1:30,x2:X(h),y2:H-50,stroke:RULE,'stroke-width':.7},s);
+    txt(s,X(h),H-30,h<1?'6 min':h<24?h+' h':(h/24)+(h===24?' day':' days'),{anchor:'middle',size:13,fill:INK2});});
+  const placed=[]; T.waits_hours.forEach(h=>{const x=X(h);let y=H-62;while(placed.some(p=>Math.abs(p[0]-x)<11&&Math.abs(p[1]-y)<11))y-=11;placed.push([x,y]);
+    el('circle',{cx:x,cy:y,r:5,fill:INK},s);});
+  el('line',{x1:X(24),y1:20,x2:X(24),y2:H-50,stroke:ANNOT,'stroke-width':1.2,'stroke-dasharray':'4 3'},s);
+  txt(s,X(24)+8,32,`${T.over_24h} took more than a day`,{size:15,fill:ANNOT,serif:true,style:'italic'});
+  document.getElementById('waits-cap').textContent=`Each dot is one validator, on a scale that stretches the first hours. Median ${T.median_hours} hours; ${T.within_1h} within an hour, ${T.within_24h} within a day. ${T.never_seen} validators that have joined have not been seen at all yet, ${R.time_to_signal.cohorts.slice(-1)[0].joined} of them joined on the last day of data.`;
+}
+
+/* ---------- same light ---------- */
+function same(R){
+  const S=R.same_light;
+  document.getElementById('same-text').textContent=`${S.grey_only} validators show exactly the same grey light and the single finding “Monitoring delayed”. Behind that one label, ${S.grey_metrics} of their nodes send metrics to GenLayer and ${S.grey_nothing} send nothing at all. On the red side, ${S.red_sending} of the ${S.red} validators held back by stake send any data. The portal gives operators no way to tell these cases apart.`;
+  const W=1000,H=150,host=document.getElementById('samefig'),s=svg(W,H,host);
+  const n=S.grey_only, w=Math.min(26,(W-60)/n);
+  txt(s,0,22,`The ${n} grey validators`,{size:16,fill:INK});
+  for(let i=0;i<n;i++){const x=10+i*w+w/2, sending=i<S.grey_metrics, nothing=i>=n-S.grey_nothing;
+    el('circle',{cx:x,cy:62,r:Math.min(9,w/2-2),fill:sending?INK:'none',stroke:nothing?ANNOT:INK,'stroke-width':1.4,opacity:sending||nothing?1:.6},s);}
+  txt(s,10,100,`filled: metrics reach GenLayer (${S.grey_metrics})`,{size:14,fill:INK2});
+  txt(s,10,120,`red ring: nothing reaches GenLayer (${S.grey_nothing})`,{size:14,fill:ANNOT});
+}
+
+/* ---------- combinations ---------- */
+function combos(R){
+  const K=R.finding_combinations,names=['Stake below 42,000 GEN','Profile incomplete','Not linked to portal','Monitoring delayed'];
+  const W=1000,row=34,H=110+K.length*row,host=document.getElementById('combos'),s=svg(W,H,host);
+  const L=40,colW=64, barL=L+names.length*colW+30, BW=W-barL-60, max=Math.max(...K.map(k=>k.count));
+  names.forEach((nm,i)=>{const x=L+i*colW+colW/2; const t=txt(s,x,96,nm,{size:14,fill:INK2,anchor:'start'}); t.setAttribute('transform',`rotate(-32 ${x} 96)`);});
+  K.forEach((k,r)=>{const y=110+r*row;
+    names.forEach((nm,i)=>{const on=k.findings.includes(nm);el('circle',{cx:L+i*colW+colW/2,cy:y+12,r:7,fill:on?INK:'none',stroke:on?INK:RULE,'stroke-width':1.2},s);});
+    el('rect',{x:barL,y:y+2,width:BW*k.count/max,height:20,fill:INK},s);
+    txt(s,barL+BW*k.count/max+8,y+18,k.count,{size:17,serif:true,weight:500});});
+}
+
+/* ---------- tables ---------- */
+function tables(R){
+  const st=document.getElementById('stake'); const order=['42,000 GEN or more','1,000 to 41,999 GEN','100 to 999 GEN','under 100 GEN','below 42,000 (amount not stated)'];
+  st.innerHTML=order.filter(k=>R.stake_bands[k]).map(k=>`<tr><td>${k}</td><td class="n">${R.stake_bands[k]}</td></tr>`).join('');
+  const b=R.bradbury3, labels=Object.entries(b.labels).sort((a,c)=>c[1]-a[1]);
+  document.getElementById('brad').innerHTML=labels.map(([k,v])=>`<tr><td>${k}</td><td class="n">${v}</td></tr>`).join('')+`<tr><th>Validators</th><th class="n" style="text-align:right">${b.validators}</th></tr>`;
+}
+
+/* ---------- recommendations ---------- */
+function recs(R){
+  const C=R.clarke,S=R.same_light,F=R.funnel,T=R.time_to_signal;
+  const combo4=(R.finding_combinations.find(k=>k.findings.length===4)||{count:0}).count;
+  const synced=F.find(f=>f.step.startsWith('Synced')).count;
+  const items=[
+    `<b>Make the portal’s monitoring check work on Clarke.</b> ${synced} validators pass every other check, yet all ${C.validators} carry “Monitoring delayed” and none is green. On Bradbury Phase 3 the same checks already show ${R.bradbury3.lights.green||0} green. A note in the GenLayer Foundation’s monitoring repository said Clarke had no Grafana label set in the portal yet.`,
+    `<b>Say why monitoring is delayed.</b> Of the ${S.grey_only} grey validators, ${S.grey_metrics} send metrics and ${S.grey_nothing} send nothing. A finding that names the missing signal would tell each operator whether to act.`,
+    `<b>Show how many share each finding.</b> When every validator has the same finding, it is the platform's to fix; a count next to each finding answers “is it me?” at a glance.`,
+    `<b>Tell operators what is missing when they join.</b> ${combo4} validators carry all four findings at once, and ${R.stake_bands['under 100 GEN']||0} joined with under 100 GEN of self-stake against a minimum of 42,000.`,
+    `<b>Fix the setup examples.</b> ${T.over_24h} of the ${T.seen} validators GenLayer can see took more than a day to send their first signal. The monitoring guide’s examples (NODE_ID, NETWORK_NAME and the open debug port) are raised in <a href="https://github.com/genlayerlabs/genlayer-docs/issues/1029">genlayer-docs issue #1029</a>.`,
+    `<b>Publish the epoch 1 timetable and readiness rules on one page,</b> with the time the check will run and what it requires, so operators can finish before the deadline instead of after it.`];
+  document.getElementById('recs').innerHTML=items.map(i=>`<li>${i}</li>`).join('');
+}
+})();
+</script>
+</body>
+</html>

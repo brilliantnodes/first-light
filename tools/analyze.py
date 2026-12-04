@@ -96,7 +96,7 @@ def main():
              ("Linked to a portal account", lambda r: r["linked"]),
              ("Metrics reach GenLayer", lambda r: tel.get(r["node"], {}).get("blocks_behind") not in (None, "")),
              ("Logs reach GenLayer", lambda r: (tel.get(r["node"], {}).get("log_lines_5m") or 0) > 0),
-             ("Synced (0 to 5 blocks behind)", lambda r: tel.get(r["node"], {}).get("blocks_behind") not in (None, "") and float(tel[r["node"]]["blocks_behind"]) <= 5),
+             ("Synced (at most 5 blocks behind)", lambda r: tel.get(r["node"], {}).get("blocks_behind") not in (None, "") and float(tel[r["node"]]["blocks_behind"]) <= 5),
              ("Green on the portal", lambda r: r["light"] == "green")]
     pool = list(clarke)
     funnel = []
@@ -184,6 +184,25 @@ def main():
                                   "lights": dict(collections.Counter(r["light"] for r in s["roster"].get("clarke", []))),
                                   "seen": len(s.get("dashboard", {}).get("telemetry", {}) or {})}
                                  for s in snaps if s.get("roster", {}).get("clarke")]
+
+    # 10. Anonymous per-validator points for the plate (no addresses, no names; our node flagged)
+    plate = []
+    for r in clarke:
+        j = joins.get(r["node"], {})
+        t = tel.get(r["node"], {})
+        plate.append({"j": j.get("joined_ms"), "s": first_seen.get(r["node"]), "l": r["light"],
+                      "m": t.get("blocks_behind") not in (None, ""), "g": (t.get("log_lines_5m") or 0) > 0,
+                      "k": r["self_stake_below_min"] is None, "o": r["node"] == OURS})
+    plate.sort(key=lambda x: (x["j"] or 0))
+    report["plate"] = plate
+    grey = [r for r in clarke if r["findings"] == ["source_unavailable"]]
+    red = [r for r in clarke if "stake_below_minimum" in r["findings"]]
+    report["same_light"] = {
+        "grey_only": len(grey),
+        "grey_metrics": sum(1 for r in grey if tel.get(r["node"], {}).get("blocks_behind") not in (None, "")),
+        "grey_logs": sum(1 for r in grey if (tel.get(r["node"], {}).get("log_lines_5m") or 0) > 0),
+        "grey_nothing": sum(1 for r in grey if r["node"] not in tel),
+        "red": len(red), "red_sending": sum(1 for r in red if r["node"] in tel)}
 
     with open(os.path.join(DATA, "report.json.tmp"), "w") as f:
         json.dump(report, f, separators=(",", ":"))
