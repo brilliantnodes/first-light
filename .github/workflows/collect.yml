@@ -1,0 +1,41 @@
+name: collect
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: collect
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Study window (ends 15 Dec 2026)
+        run: |
+          if [ "$(date -u +%Y%m%d)" -gt 20261215 ]; then echo "Study window is over."; echo "SKIP=1" >> "$GITHUB_ENV"; fi
+      - uses: actions/setup-python@v5
+        if: env.SKIP != '1'
+        with:
+          python-version: "3.12"
+      - name: Snapshot (read-only)
+        if: env.SKIP != '1'
+        run: python3 tools/collect.py || echo "::warning::snapshot recorded errors (see the snapshot file)"
+      - name: Extend the hourly history
+        if: env.SKIP != '1'
+        run: python3 tools/rebuild.py || echo "::warning::history not extended this run"
+      - name: Build the report data
+        if: env.SKIP != '1' && hashFiles('tools/analyze.py') != ''
+        run: python3 tools/analyze.py || echo "::warning::report data not rebuilt"
+      - name: Commit
+        if: env.SKIP != '1'
+        run: |
+          git config user.name "first-light-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "data: snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 7; done
