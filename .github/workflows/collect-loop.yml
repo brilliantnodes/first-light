@@ -1,0 +1,44 @@
+name: collect-loop
+# Backup for the cron schedule: one job collects every 30 minutes for about 5.5 hours,
+# then starts the next job (workflow_dispatch from GITHUB_TOKEN is allowed to start a new run).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: collect-loop
+  cancel-in-progress: false
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect every 30 minutes for about 5.5 hours
+        run: |
+          git config user.name "first-light-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          end=$(( $(date +%s) + 19800 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            if [ "$(date -u +%Y%m%d)" -gt 20261215 ]; then echo "Study window is over."; exit 0; fi
+            git pull -q --rebase || true
+            python3 tools/collect.py || echo "::warning::snapshot recorded errors"
+            python3 tools/rebuild.py || echo "::warning::history not extended"
+            python3 tools/analyze.py || echo "::warning::report data not rebuilt"
+            git add docs/data
+            if ! git diff --cached --quiet; then
+              git commit -q -m "data: snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+              for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 7; done
+            fi
+            sleep 1800
+          done
+      - name: Start the next loop
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%Y%m%d)" -le 20261215 ]; then gh workflow run collect-loop.yml --ref main -R "${{ github.repository }}"; fi
