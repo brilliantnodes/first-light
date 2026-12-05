@@ -32,8 +32,31 @@ The outcome will say which of the two happened.
 - 24 of those with a node GenLayer's dashboard sees; 20 with metrics.
 - Every validator that joined from 2 December onwards (36 of them) joined below the minimum stake.
 
-## Numbers
-To be added by 6 December 2026 20:00 UTC, in a separate commit.
+## Numbers (committed 6 December 2026, before the 20:00 UTC deadline; the method above is unchanged)
+
+Inputs: collector snapshot read 5 December 2026 at 22:21 UTC.
+- 79 validators joined; 0 active; lights 0 green, 29 grey, 46 red, 4 yellow.
+- 33 at or above 42,000 GEN. This count has not moved since our first snapshot (4 December, 19:25 UTC).
+- 41 validators joined from 2 December onwards; none of them is at the minimum stake today.
+- 25 of the 33 have a node GenLayer's dashboard sees. In the rebuilt hourly history this was 22 on 2 December, 24 on 3 and 4 December and 25 on 5 December: about one more a day.
+- 17 of the 33 pass every check in the readiness funnel (profile, link, metrics, logs, synced).
+
+Each forecast is a central number and an 80% range.
+
+| | Forecast | 80% range |
+|---|---|---|
+| **T3**, validators at or above 42,000 GEN | **34** | 33 to 37 |
+| Rule S value at the boundary (= T3) | **34** | 33 to 37 |
+| Rule R value at the boundary | **28** | 25 to 31 |
+| **T1**, active validators | **34** | 33 to 37 |
+| **T2**, green validators | **0** | 0 to 0 if monitoring is still delayed; **19** (16 to 23) if it works |
+
+Our calls, with probabilities:
+- Epoch 1 starts inside the window (by 12 December 2026, 13:05 UTC): **80%**.
+- If it starts, **stake decides** (T1 within 2 of Rule S and further from Rule R): **60%**. A running node is also needed: **25%**. Neither rule explains it: **15%**.
+- The portal's monitoring check works on Clarke by then, so T2 is above 0: **35%**. T2 stays 0: **65%**.
+
+Why: validator selection on GenLayer is recorded on chain by stake, and nothing on chain can see whether a node is running, so we expect stake to decide who is active at the boundary. The stake count has been flat for two days, and every recent joiner is far below the minimum; a few may top up before the boundary, which is why the range leans upward. Every Clarke row has carried "Monitoring delayed" since our first snapshot, so we expect the portal lights to stay grey unless GenLayer fixes the check in the next four days.
 
 ## Outcome
 To be added after epoch 1.
