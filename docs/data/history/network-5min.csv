@@ -22725,3 +22725,8 @@ time,series,value
 2026-12-12T08:35:00Z,Nodes online: Reporting,47
 2026-12-12T08:35:00Z,Nodes online: Shipping logs,52
 2026-12-12T08:35:00Z,Nodes online: Synced,46
+2026-12-12T08:40:00Z,Blocks behind: average,0.7916666666666666
+2026-12-12T08:40:00Z,Blocks behind: worst node,8
+2026-12-12T08:40:00Z,Nodes online: Reporting,47
+2026-12-12T08:40:00Z,Nodes online: Shipping logs,52
+2026-12-12T08:40:00Z,Nodes online: Synced,46
