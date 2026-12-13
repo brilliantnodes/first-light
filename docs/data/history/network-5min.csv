@@ -24095,3 +24095,33 @@ time,series,value
 2026-12-13T07:25:00Z,Nodes online: Reporting,53
 2026-12-13T07:25:00Z,Nodes online: Shipping logs,54
 2026-12-13T07:25:00Z,Nodes online: Synced,52
+2026-12-13T07:30:00Z,Blocks behind: average,0.05555555555555555
+2026-12-13T07:30:00Z,Blocks behind: worst node,1
+2026-12-13T07:30:00Z,Nodes online: Reporting,53
+2026-12-13T07:30:00Z,Nodes online: Shipping logs,54
+2026-12-13T07:30:00Z,Nodes online: Synced,52
+2026-12-13T07:35:00Z,Blocks behind: average,0.5740740740740741
+2026-12-13T07:35:00Z,Blocks behind: worst node,3
+2026-12-13T07:35:00Z,Nodes online: Reporting,53
+2026-12-13T07:35:00Z,Nodes online: Shipping logs,54
+2026-12-13T07:35:00Z,Nodes online: Synced,52
+2026-12-13T07:40:00Z,Blocks behind: average,0
+2026-12-13T07:40:00Z,Blocks behind: worst node,0
+2026-12-13T07:40:00Z,Nodes online: Reporting,53
+2026-12-13T07:40:00Z,Nodes online: Shipping logs,54
+2026-12-13T07:40:00Z,Nodes online: Synced,52
+2026-12-13T07:45:00Z,Blocks behind: average,0
+2026-12-13T07:45:00Z,Blocks behind: worst node,0
+2026-12-13T07:45:00Z,Nodes online: Reporting,53
+2026-12-13T07:45:00Z,Nodes online: Shipping logs,54
+2026-12-13T07:45:00Z,Nodes online: Synced,52
+2026-12-13T07:50:00Z,Blocks behind: average,0
+2026-12-13T07:50:00Z,Blocks behind: worst node,0
+2026-12-13T07:50:00Z,Nodes online: Reporting,52
+2026-12-13T07:50:00Z,Nodes online: Shipping logs,53
+2026-12-13T07:50:00Z,Nodes online: Synced,52
+2026-12-13T07:55:00Z,Blocks behind: average,0
+2026-12-13T07:55:00Z,Blocks behind: worst node,0
+2026-12-13T07:55:00Z,Nodes online: Reporting,53
+2026-12-13T07:55:00Z,Nodes online: Shipping logs,54
+2026-12-13T07:55:00Z,Nodes online: Synced,52
